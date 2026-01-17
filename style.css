@@ -1,0 +1,186 @@
+:root {
+    --bg: #ffa1d6;
+    --envelope: #ddc192;
+    --flap: #ddc190;
+    --paper: #fdfaf6;
+    --text: #2b2b2b;
+}
+
+body {
+    margin: 0;
+    background: radial-gradient(circle at top, var(--bg));
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    /* Impede scroll na página toda */
+}
+
+#hearts {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.envelope-wrapper {
+    position: relative;
+    /* O envelope terá 420px, mas nunca será maior que 90% da largura da tela */
+    width: clamp(280px, 90vw, 420px); 
+    /* A altura deve acompanhar a proporção (aprox. 57% da largura) */
+    aspect-ratio: 420 / 240;
+    height: auto; 
+    perspective: 1500px;
+    cursor: pointer;
+    box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+    z-index: 2;
+}
+
+/* Camada 1: Fundo */
+.envelope-back {
+    position: absolute;
+    inset: 0;
+    background: var(--envelope);
+    border-radius: 0 0 8px 8px;
+    z-index: 1;
+}
+
+/* Camada 2: Carta (O Recheio) */
+.letter {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 92%;
+    height: 100%;
+    background: var(--paper);
+    transform: translate(-50%, 0);
+    transition: 
+        transform 1s ease-in-out,
+        height 1s ease-in-out,
+        box-shadow 0.6s ease;
+    z-index: 2;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.letter-content {
+    height: 100%;
+    overflow-y: scroll; /* Força a existência do scroll */
+    padding: clamp(15px, 5vw, 30px); /* Padding menor em telas menores */
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+
+.spacer {
+    height: 40vh;
+    width: 100%;
+    display: block;
+}
+
+/* Camada 3: Frente (Cria o efeito de bolso) */
+.envelope-front {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.front-left {
+    position: absolute;
+    width: 50%;
+    height: 100%;
+    background: var(--envelope);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.front-right {
+    position: absolute;
+    right: 0;
+    width: 50%;
+    height: 100%;
+    background: var(--envelope);
+    clip-path: polygon(100% 0, 100% 100%, 0 50%);
+}
+
+.front-bottom {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 55%;
+    background: var(--envelope);
+    clip-path: polygon(0 100%, 50% 0, 100% 100%);
+}
+
+/* Camada 4: Tampa */
+.flap {
+    position: absolute;
+    inset: 0;
+    background: var(--flap);
+    clip-path: polygon(0 0, 100% 0, 50% 50%);
+    transform-origin: top;
+    transition: all 1s ease-in-out;
+    z-index: 4;
+}
+
+/* --- ESTADOS DE ANIMAÇÃO --- */
+
+/* Abre a tampa e joga ela para trás */
+.envelope-wrapper.open .flap {
+    transform: rotateX(180deg);
+    z-index: 0;
+    /* TRUQUE: A tampa vai para trás da carta */
+}
+
+/* A carta sobe (Efeito Revelar) */
+.envelope-wrapper.reveal .letter {
+    transform: translate(-50%, -120px);
+    /* Sobe para fora do bolso */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* --- BARRA DE SCROLL --- */
+
+/* Funciona no Chrome, Edge e Safari */
+.letter-content::-webkit-scrollbar {
+    width: 6px;
+    /* Bem fininha */
+}
+
+.letter-content::-webkit-scrollbar-track {
+    background: transparent;
+    /* Fundo invisível */
+    margin-block: 10px;
+    /* Margem para não colar nas bordas */
+}
+
+.letter-content::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    /* Cor suave */
+    border-radius: 10px;
+    /* Arredondada */
+}
+
+.letter-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.4);
+    /* Escurece levemente ao passar o mouse */
+}
+
+/* === RESPONSIVO === */
+
+@media (max-width: 768px) {
+    .envelope-wrapper.reveal .letter {
+        /* Em telas pequenas, a carta sobe menos para não sair do topo da tela */
+        transform: translate(-50%, -100px);
+        height: 290px;
+    }
+    
+    .letter-content h2 {
+        font-size: 1.2rem;
+    }
+    
+    .letter-content p {
+        font-size: 0.9rem;
+    }
+}
